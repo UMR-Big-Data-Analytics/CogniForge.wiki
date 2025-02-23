@@ -1,0 +1,23 @@
+@startuml Rust and Roughness
+title Rust and Roughness Prediction
+header CogniForge
+footer Philipps-Universität Marburg
+start
+
+if (Use existing model?) then (no)
+  #LightSteelBlue:= Tab "Model Training"
+  Choose training dataset,
+  select model options.;
+endif
+
+:= Tab "Data"
+Choose **sample** container.;
+
+:=Tab "Model Selection"
+Choose **code** item with ML model.;
+
+:=Tab "Prediction Analysis"
+Start prediction, view results.;
+
+stop
+@enduml
