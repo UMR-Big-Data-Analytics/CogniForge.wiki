@@ -45,6 +45,7 @@ Thresholding, Isolation Forest, K-Means Clustering, and Rolling Median Absolute 
 (MAD). These methods analyze the time-series signals—such as voltage, current, and wire
 feed—to flag segments that exhibit abnormal behavior based on frequency, distribution, or
 structural deviation.
+
 In Single File Mode, users can process individual experimental runs, view highlighted anomalies
 in time-series plots, and interactively adjust parameters like threshold levels or cluster numbers.
 In Batch Mode, the tool processes multiple files automatically, annotating each with detected
@@ -64,6 +65,7 @@ includes only sensor readings—such as current, voltage, and wire feed speed—
 direct measurements of the resulting surface profile, a key innovation in this module is the
 generation of artificial training data and prediction targets based on principles outlined in the
 thesis by Helen Brüggmann.
+
 The elevation profile was not part of the original experimental data. To overcome this, the data
 was augmented synthetically, following the logic proposed in the thesis: the influence of nozzle
 sensor readings at a given moment propagates in a cone-shaped Gaussian distribution over a
@@ -72,12 +74,11 @@ elevation profile, simulating how each moment of material output affects a regio
 due to the spread of the spray cone. By applying this Gaussian relationship repeatedly over
 real-world sensor logs, we produced enriched datasets that aligned with the theoretical model
 and were suitable for training.
+
 Once the elevation profile was derived, the dataset was used to train various neural
 architectures—namely, a Feed Forward Neural Network, a Long Short-Term Memory (LSTM)
 model, and a Transformer. After comparative evaluation and optimization (as described in the
 thesis), the Transformer model emerged as the most accurate and robust predictor, especially
-
-
 under scenarios with sensor anomalies and varied input conditions. This model was further
 refined by optimizing its hyperparameters—such as window size, learning rate, and architecture
 depth—until it showed reliable generalization across diverse synthetic scenarios.
@@ -88,12 +89,15 @@ local storage. Once the model is selected, it is applied to the experimental dat
 elevation profile of the coating. The prediction process is fully automated, and results are
 appended as a new column to the input CSV, generating a complete profile of the spray
 deposition along the sample.
+
 To complete the feedback loop in real-world operations, CogniForge allows users to upload the
 resulting annotated CSV file back to the central database, hosted by the FURTHRmind platform.
 Users select the appropriate group and experiment context into which the new data should be
 stored, making it immediately available for further inspection or archiving. This integration
 ensures that predictions are not only locally visible but also fed back into the broader knowledge
 ecosystem for continuous process learning and auditing.
+
+
 **Contribution**
 This project was developed over two academic semesters by our team of three students under
 the mentorship of Prof. Dr. Thorsten Papenbrock, with integration alignment and infrastructure
@@ -101,9 +105,12 @@ support from the Furthermind team. The outcome is CogniForge, a modular and inte
 software platform for analyzing key quality indicators in the Twin Wire Arc Spray (TWAS) process.
 CogniForge integrates machine learning models, synthetic data simulation, anomaly detection,
 signal processing, and rich visual interfaces.
+
 Beyond our core development team, we also collaborated through joint planning meetings with
 other student groups involved in the overall project. These sessions helped coordinate module
 ownership, manage shared data formats, and divide responsibilities effectively.
+
+
 Project Timeline
 Semester 1
 ● Development of the Wire Quality Analysis module and Spucker Analysis
@@ -111,19 +118,21 @@ Semester 1
 ● Complete frontend restructuring to support modular workflows and visualization
 ● Integration of AutoTSAD, a sophisticated ensemble-based anomaly detection system
 ● Mid-semester stakeholder presentation to Furthermind and faculty
+
+
 Semester 2
 ● Expansion of Outlier Detection with Batch Mode
-
-
 ● Development of the FFT-Based Frequency Analysis module
 ● Implementation of Layer Thickness Prediction using synthetically generated targets
 ● Optimization of model performance and visualization responsiveness
 ● Setup of export mechanisms where applicable, aligned with Furthermind integration
 
-**1. Wire Quality Analysis (Semester 1)
-Objective**
+**1. Wire Quality Analysis (Semester 1)**
+
+**Objective**
 To visualize and assess wire spray behavior during TWAS using signal data and detect short-term
 disruptions through Spucker analysis.
+
 **Workflow**
 ● Data Selection & Preview
 Users upload .csv files or select from Furthermind's experiment folders. A preview of the first 10
@@ -137,14 +146,16 @@ Users can:
 ● Choose a signal column (voltage, current, or wire feed)
 ● Define spike threshold and context window
 The result is the Spucker Count, which is shown directly in the interface.
+
 **Tools Used**
 ● NumPy: Signal manipulation and indexing
 ● Plotly: Real-time graph rendering
 ● Pandas: CSV reading and table previews
 ● Streamlit: User interface and layout
 ● timeval: Time-based slicing for spike detection windows
-**2. Outlier Detection (Semesters 1 & 2)
-Objective**
+
+**2. Outlier Detection (Semesters 1 & 2)**
+**Objective**
 To identify abnormal patterns in TWAS sensor signals using unsupervised anomaly detection
 models and ensemble techniques.
 
@@ -165,6 +176,7 @@ AutoTSAD Integration
 ● Required resolving dependencies related to Python version, Java, and XML parsing
 ● Integrated through subprocesses; input time-series are passed to AutoTSAD, which returns
 anomaly scores and labels that are embedded into the user interface
+
 **Workflow**
 ● Data Selection & Preview
 Users choose .csv files (single or folder). The first 10 rows are shown by default, with an option
@@ -180,20 +192,21 @@ anomaly_score and is_anomaly
 ● Result Handling
 Processed files can be downloaded or uploaded to Furthermind, depending on the selected
 workflow.
+
 **Tools Used**
 ● scikit-learn: Isolation Forest and K-Means
 ● AutoTSAD: Unsupervised ensemble framework
 ● Pandas: Data transformation
 ● timeval: Signal windowing and alignment
-
-
 ● subprocess: Interfacing with external anomaly engines
 ● Streamlit, Plotly: UI interaction and plotting
 
-**3. FFT-Based Frequency Analysis (Semester 2)
-Objective**
+**3. FFT-Based Frequency Analysis (Semester 2)**
+
+**Objective**
 To analyze the frequency domain of TWAS sensor signals and identify hidden periodic
 instabilities or noise signatures.
+
 **Workflow**
 ● Data Selection
 Users select a .csv file and a signal column (voltage, current, or wire feed).
@@ -201,6 +214,7 @@ Users select a .csv file and a signal column (voltage, current, or wire feed).
 Upon clicking “Perform Analysis”, FFT is applied to the selected signal. A power spectrum is
 computed and plotted.
 ● Frequency Anomaly Detection
+
 **Spikes in the frequency spectrum are detected and highlighted to identify:**
 ● Resonance
 ● Electrical noise
@@ -208,38 +222,42 @@ computed and plotted.
 ● Upload Option
 After analysis, an Upload to Furthermind button appears, allowing users to push the frequency
 signature to the shared experiment log.
+
 **Tools Used**
 ● SciPy: FFT and spectral analysis
 ● NumPy: Array generation and filtering
 ● Plotly: Frequency visualization
 ● Streamlit: UI trigger flow
 ● timeval: Frequency-to-time segment mapping
-**4. Layer Thickness Prediction (Semester 2)
-Objective**
+
+**4. Layer Thickness Prediction (Semester 2)**
+
+**Objective**
 To estimate the final coating thickness profile from TWAS sensor data using machine learning,
 based on synthetically derived elevation targets.
 Synthetic Data Generation
 ● Based on the methodology described in Helen Brüggmann’s thesis
-
-
 ● Derived elevation profiles were simulated using Gaussian cone convolution:
 ● The "inner state" from each sensor sample spreads across a spatial profile
 ● The resulting synthetic elevation target approximates material accumulation
-Modeling Pipeline
+
+**Modeling Pipeline**
 ● Models Trained:
 ● Feedforward Neural Network (FCNN)
 ● Long Short-Term Memory (LSTM)
 ● Transformer Encoder (chosen as final model due to highest accuracy)
 ● Training was conducted on the synthetic dataset; performance was evaluated with MSE,
 RMSE, and R² metrics.
+
 **Workflow**
 ● Users upload or select a sensor dataset and apply the trained model to predict the elevation
 profile.
 ● The prediction is visualized alongside the synthetic target.
 ● Output is appended to the local dataset as a new column. This module does not support
 uploads to Furthermind, and predictions remain local.
-**Current Implementation**
 
+
+**Current Implementation**
 1. Repos, environment, and scope
     ● Data generator (creates elevation profile): DataGen –
        https://github.com/HelenBrgg/DataGen
@@ -365,6 +383,7 @@ profile / layer thickness.
 ranges change, regenerate training sets with updated config and anomaly specs,
 retrain, and re‑save. The thesis shows model quality depends on seeing
 representative anomalies and ranges.
+
 **Tools Used**
 ● PyTorch: Model training and inference
 ● scikit-learn: Metrics and scaling
@@ -372,8 +391,8 @@ representative anomalies and ranges.
 ● Streamlit: Interactive flow
 ● timeval: Spatial profile alignment and windowing
 
-**5. Frontend Engineering (Semesters 1 & 2)
-Scope and Design**
+**5. Frontend Engineering (Semesters 1 & 2)**
+**Scope and Design**
 ● In Semester 1, we overhauled the Streamlit interface to support modular expansion across
     all CogniForge tools.
 ● Side navigation was implemented to switch between modules.
@@ -388,6 +407,7 @@ Scope and Design**
 ● FFT Analysis
 ● Layer Thickness
 ● Photo/Image Tools
+
 **Tools Used**
 ● Streamlit: Modular web framework
 ● SessionState: Persistent component storage
@@ -395,20 +415,23 @@ Scope and Design**
 ● timeval: Used globally to align signal windows and profile segments
 
 
-**6. Collaboration and Review
-Academic Review**
+**6. Collaboration and Review**
+**Academic Review**
 ● Regular sessions with Prof. Dr. Thorsten Papenbrock provided consistent validation of
     methods, milestones, and system evolution.
+
 **Team Collaboration**
 ● We engaged in joint planning meetings with other student developers working on related
     modules.
 ● Tasks were divided logically: backend logic, ML modeling, interface integration, and testing.
+
 **Mid-Term Presentation**
 ● Demonstrated working prototypes of:
 ● Wire Quality + Spucker Analysis
 ● Outlier Detection with AutoTSAD
 ● Frontend framework and visual tools
 ● Feedback from stakeholders led to key focus areas in Semester 2.
+
 **Furthermind Integration**
 ● Output formats and folder structure were adapted to meet Furthermind ingestion
     requirements.
